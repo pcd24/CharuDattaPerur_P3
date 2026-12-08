@@ -1,0 +1,5 @@
+bin/
+*.zip
+.env
+harness/out/
+__pycache__/

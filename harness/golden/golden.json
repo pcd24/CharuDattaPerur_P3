@@ -1,0 +1,1839 @@
+[
+ {
+  "name": "01_worked_greedy_is_wrong",
+  "rules": {
+   "rules": [
+    {
+     "id": "X",
+     "type": "buy_x_get_y",
+     "buy": {
+      "skus": [
+       "shirt"
+      ],
+      "qty": 2
+     },
+     "get": {
+      "skus": [
+       "cap"
+      ],
+      "qty": 1
+     }
+    },
+    {
+     "id": "Y",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "shirt"
+      ]
+     },
+     "percent": 40
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "shirt",
+     "sku": "shirt",
+     "category": "apparel",
+     "unit_price": 2000,
+     "qty": 2
+    },
+    {
+     "line_id": "cap",
+     "sku": "cap",
+     "category": "accessories",
+     "unit_price": 1000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 3400,
+  "greedy_wrong": true,
+  "why": "Y on both shirts saves 1600; greedy takes X (1000) first and ends at 4000",
+  "greedy_total": 4000
+ },
+ {
+  "name": "02_worked_exclusivity_group",
+  "rules": {
+   "rules": [
+    {
+     "id": "P",
+     "type": "percent_off",
+     "target": {
+      "all": true
+     },
+     "percent": 10,
+     "exclusivity_group": "storewide"
+    },
+    {
+     "id": "Q",
+     "type": "percent_off",
+     "target": {
+      "all": true
+     },
+     "percent": 15,
+     "exclusivity_group": "storewide"
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "y",
+     "unit_price": 3000,
+     "qty": 2
+    }
+   ]
+  },
+  "expected_total": 5950,
+  "greedy_wrong": false,
+  "why": "Q: 150+450+450=1050 off 7000",
+  "greedy_total": 5950
+ },
+ {
+  "name": "03_worked_tie_break",
+  "rules": {
+   "rules": [
+    {
+     "id": "B",
+     "type": "fixed_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "amount": 100,
+     "priority": 1
+    },
+    {
+     "id": "A",
+     "type": "fixed_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "amount": 100,
+     "priority": 1
+    },
+    {
+     "id": "C",
+     "type": "fixed_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "amount": 100,
+     "priority": 5
+    },
+    {
+     "id": "D",
+     "type": "fixed_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "amount": 100,
+     "priority": 5
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 3
+    }
+   ]
+  },
+  "expected_total": 2700,
+  "greedy_wrong": false,
+  "why": "all equal savings; trace must pick C every time",
+  "greedy_total": 2700
+ },
+ {
+  "name": "04_worked_exact_spread",
+  "rules": {
+   "rules": [
+    {
+     "id": "O",
+     "type": "order_fixed_off",
+     "amount": 1000,
+     "min_subtotal": 0
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "l1",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "l2",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "l3",
+     "sku": "c",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 2000,
+  "greedy_wrong": false,
+  "why": "lines get 333/333/334",
+  "greedy_total": 2000
+ },
+ {
+  "name": "05_threshold_beats_item_discount",
+  "rules": {
+   "rules": [
+    {
+     "id": "I",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": 5
+    },
+    {
+     "id": "O",
+     "type": "order_percent_off",
+     "percent": 10,
+     "min_subtotal": 5000
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 3000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 4500,
+  "greedy_wrong": true,
+  "why": "item 5% drops the subtotal to 4900 and loses the 10% order discount",
+  "greedy_total": 4900
+ },
+ {
+  "name": "06_non_stackable_order_rule",
+  "rules": {
+   "rules": [
+    {
+     "id": "I",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": 25
+    },
+    {
+     "id": "O",
+     "type": "order_percent_off",
+     "percent": 15,
+     "min_subtotal": 3000,
+     "stackable": false
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 3400,
+  "greedy_wrong": true,
+  "why": "O alone 600 beats I alone 500; they cannot combine",
+  "greedy_total": 3500
+ },
+ {
+  "name": "07_b2g1_cheapest_free",
+  "rules": {
+   "rules": [
+    {
+     "id": "B2G1",
+     "type": "buy_x_get_y",
+     "buy": {
+      "categories": [
+       "apparel"
+      ],
+      "qty": 2
+     },
+     "get": {
+      "categories": [
+       "apparel"
+      ],
+      "qty": 1
+     }
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "j",
+     "sku": "jeans",
+     "category": "apparel",
+     "unit_price": 4000,
+     "qty": 1
+    },
+    {
+     "line_id": "s",
+     "sku": "shirt",
+     "category": "apparel",
+     "unit_price": 2000,
+     "qty": 1
+    },
+    {
+     "line_id": "k",
+     "sku": "socks",
+     "category": "apparel",
+     "unit_price": 500,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 6000,
+  "greedy_wrong": false,
+  "why": "socks are the cheapest unit, so socks are free",
+  "greedy_total": 6000
+ },
+ {
+  "name": "08_bundle_dearer_than_items",
+  "rules": {
+   "rules": [
+    {
+     "id": "MEAL",
+     "type": "bundle",
+     "price": 1500,
+     "components": [
+      {
+       "skus": [
+        "burger"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "fries"
+       ],
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "burger",
+     "sku": "burger",
+     "category": "mains",
+     "unit_price": 800,
+     "qty": 1
+    },
+    {
+     "line_id": "fries",
+     "sku": "fries",
+     "category": "sides",
+     "unit_price": 300,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 1100,
+  "greedy_wrong": false,
+  "why": "bundle price above item prices never applies",
+  "greedy_total": 1100
+ },
+ {
+  "name": "09_bundle_cheaper",
+  "rules": {
+   "rules": [
+    {
+     "id": "MEAL",
+     "type": "bundle",
+     "price": 1000,
+     "components": [
+      {
+       "skus": [
+        "burger"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "fries"
+       ],
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "burger",
+     "sku": "burger",
+     "category": "mains",
+     "unit_price": 800,
+     "qty": 1
+    },
+    {
+     "line_id": "fries",
+     "sku": "fries",
+     "category": "sides",
+     "unit_price": 300,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 1000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 1000
+ },
+ {
+  "name": "10_two_singles_beat_combo",
+  "rules": {
+   "rules": [
+    {
+     "id": "A",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "burger"
+      ]
+     },
+     "percent": 30
+    },
+    {
+     "id": "B",
+     "type": "bundle",
+     "price": 800,
+     "components": [
+      {
+       "skus": [
+        "burger"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "fries"
+       ],
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "fries"
+      ]
+     },
+     "percent": 50
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "burger",
+     "sku": "burger",
+     "category": "mains",
+     "unit_price": 800,
+     "qty": 1
+    },
+    {
+     "line_id": "fries",
+     "sku": "fries",
+     "category": "sides",
+     "unit_price": 300,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 710,
+  "greedy_wrong": true,
+  "why": "A 240 + C 150 = 390 beats the 300 combo greedy takes",
+  "greedy_total": 800
+ },
+ {
+  "name": "11_two_bundles_beat_big_meal",
+  "rules": {
+   "rules": [
+    {
+     "id": "MEAL",
+     "type": "bundle",
+     "price": 1000,
+     "components": [
+      {
+       "skus": [
+        "burger"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "fries"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "drink"
+       ],
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "id": "COMBO",
+     "type": "bundle",
+     "price": 900,
+     "components": [
+      {
+       "skus": [
+        "burger"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "fries"
+       ],
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "id": "SWEET",
+     "type": "bundle",
+     "price": 650,
+     "components": [
+      {
+       "skus": [
+        "drink"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "cake"
+       ],
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "burger",
+     "sku": "burger",
+     "category": "mains",
+     "unit_price": 800,
+     "qty": 1
+    },
+    {
+     "line_id": "fries",
+     "sku": "fries",
+     "category": "sides",
+     "unit_price": 300,
+     "qty": 1
+    },
+    {
+     "line_id": "drink",
+     "sku": "drink",
+     "category": "drinks",
+     "unit_price": 250,
+     "qty": 1
+    },
+    {
+     "line_id": "cake",
+     "sku": "cake",
+     "category": "dessert",
+     "unit_price": 600,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 1550,
+  "greedy_wrong": true,
+  "why": "COMBO 200 + SWEET 200 beat MEAL 350",
+  "greedy_total": 1600
+ },
+ {
+  "name": "12_percent_beats_b2g1",
+  "rules": {
+   "rules": [
+    {
+     "id": "B2G1",
+     "type": "buy_x_get_y",
+     "buy": {
+      "categories": [
+       "drinks"
+      ],
+      "qty": 2
+     },
+     "get": {
+      "categories": [
+       "drinks"
+      ],
+      "qty": 1
+     }
+    },
+    {
+     "id": "D40",
+     "type": "percent_off",
+     "target": {
+      "categories": [
+       "drinks"
+      ]
+     },
+     "percent": 40
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "d",
+     "sku": "drink",
+     "category": "drinks",
+     "unit_price": 250,
+     "qty": 3
+    }
+   ]
+  },
+  "expected_total": 450,
+  "greedy_wrong": true,
+  "why": "3 x 100 beats one free drink (250)",
+  "greedy_total": 500
+ },
+ {
+  "name": "13_exclusive_group_wide_rule_wins",
+  "rules": {
+   "rules": [
+    {
+     "id": "P",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "jeans"
+      ]
+     },
+     "percent": 50,
+     "exclusivity_group": "g"
+    },
+    {
+     "id": "Q",
+     "type": "percent_off",
+     "target": {
+      "categories": [
+       "apparel"
+      ]
+     },
+     "percent": 20,
+     "exclusivity_group": "g"
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "j",
+     "sku": "jeans",
+     "category": "apparel",
+     "unit_price": 4000,
+     "qty": 1
+    },
+    {
+     "line_id": "s",
+     "sku": "shirt",
+     "category": "apparel",
+     "unit_price": 2000,
+     "qty": 4
+    }
+   ]
+  },
+  "expected_total": 9600,
+  "greedy_wrong": true,
+  "why": "Q saves 800+1600; greedy locks the group with P (2000)",
+  "greedy_total": 10000
+ },
+ {
+  "name": "14_max_applications",
+  "rules": {
+   "rules": [
+    {
+     "id": "M",
+     "type": "percent_off",
+     "target": {
+      "all": true
+     },
+     "percent": 50,
+     "max_applications": 1
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 3000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 2500,
+  "greedy_wrong": false,
+  "why": "one application, on the dearer unit",
+  "greedy_total": 2500
+ },
+ {
+  "name": "15_fixed_off_capped_at_price",
+  "rules": {
+   "rules": [
+    {
+     "id": "F",
+     "type": "fixed_off",
+     "target": {
+      "skus": [
+       "socks"
+      ]
+     },
+     "amount": 500
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "k",
+     "sku": "socks",
+     "category": "apparel",
+     "unit_price": 300,
+     "qty": 2
+    },
+    {
+     "line_id": "s",
+     "sku": "shirt",
+     "category": "apparel",
+     "unit_price": 2000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 2000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 2000
+ },
+ {
+  "name": "16_percent_rounds_half_up",
+  "rules": {
+   "rules": [
+    {
+     "id": "P",
+     "type": "percent_off",
+     "target": {
+      "all": true
+     },
+     "percent": 15
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 333,
+     "qty": 3
+    }
+   ]
+  },
+  "expected_total": 849,
+  "greedy_wrong": false,
+  "why": "49.95 rounds to 50 per unit",
+  "greedy_total": 849
+ },
+ {
+  "name": "17_two_order_rules_stack_by_priority",
+  "rules": {
+   "rules": [
+    {
+     "id": "O1",
+     "type": "order_percent_off",
+     "percent": 10,
+     "min_subtotal": 1000,
+     "priority": 2
+    },
+    {
+     "id": "O2",
+     "type": "order_fixed_off",
+     "amount": 200,
+     "min_subtotal": 1000,
+     "priority": 1
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 5000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 4300,
+  "greedy_wrong": false,
+  "why": "O1 first (priority 2): 5000-500=4500, then -200",
+  "greedy_total": 4300
+ },
+ {
+  "name": "18_order_rules_same_group",
+  "rules": {
+   "rules": [
+    {
+     "id": "O1",
+     "type": "order_percent_off",
+     "percent": 10,
+     "min_subtotal": 1000,
+     "exclusivity_group": "g"
+    },
+    {
+     "id": "O2",
+     "type": "order_fixed_off",
+     "amount": 600,
+     "min_subtotal": 1000,
+     "exclusivity_group": "g"
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 5000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 4400,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 4400
+ },
+ {
+  "name": "19_order_threshold_not_met",
+  "rules": {
+   "rules": [
+    {
+     "id": "O",
+     "type": "order_percent_off",
+     "percent": 10,
+     "min_subtotal": 10000
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 5000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 5000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 5000
+ },
+ {
+  "name": "20_expired_rule",
+  "rules": {
+   "rules": [
+    {
+     "id": "OLD",
+     "type": "percent_off",
+     "target": {
+      "all": true
+     },
+     "percent": 50,
+     "active_to": "2020-01-01T00:00:00Z"
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 1000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 1000
+ },
+ {
+  "name": "21_branch_filter",
+  "rules": {
+   "rules": [
+    {
+     "id": "B4",
+     "type": "percent_off",
+     "target": {
+      "all": true
+     },
+     "percent": 10,
+     "branches": [
+      "4"
+     ]
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 1
+    }
+   ],
+   "branch_id": "9"
+  },
+  "expected_total": 2000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 2000
+ },
+ {
+  "name": "22_customer_offer_needs_customer",
+  "rules": {
+   "rules": [
+    {
+     "id": "ONCE",
+     "type": "fixed_off",
+     "target": {
+      "skus": [
+       "coffee"
+      ]
+     },
+     "amount": 300,
+     "customer_limit_days": 30,
+     "max_applications": 1
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "c",
+     "sku": "coffee",
+     "category": "drinks",
+     "unit_price": 350,
+     "qty": 2
+    }
+   ]
+  },
+  "expected_total": 700,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 700
+ },
+ {
+  "name": "23_bogo_half_price_cheapest",
+  "rules": {
+   "rules": [
+    {
+     "id": "B1G1",
+     "type": "buy_x_get_y",
+     "buy": {
+      "skus": [
+       "shirt",
+       "tee"
+      ],
+      "qty": 1
+     },
+     "get": {
+      "skus": [
+       "shirt",
+       "tee"
+      ],
+      "qty": 1
+     },
+     "get_percent": 50
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "s",
+     "sku": "shirt",
+     "category": "apparel",
+     "unit_price": 2000,
+     "qty": 1
+    },
+    {
+     "line_id": "t",
+     "sku": "tee",
+     "category": "apparel",
+     "unit_price": 1000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 2500,
+  "greedy_wrong": false,
+  "why": "cheaper unit at 50%",
+  "greedy_total": 2500
+ },
+ {
+  "name": "24_b2g1_two_groups",
+  "rules": {
+   "rules": [
+    {
+     "id": "B2G1",
+     "type": "buy_x_get_y",
+     "buy": {
+      "categories": [
+       "apparel"
+      ],
+      "qty": 2
+     },
+     "get": {
+      "categories": [
+       "apparel"
+      ],
+      "qty": 1
+     }
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "j",
+     "sku": "jeans",
+     "category": "apparel",
+     "unit_price": 4000,
+     "qty": 2
+    },
+    {
+     "line_id": "s",
+     "sku": "shirt",
+     "category": "apparel",
+     "unit_price": 2000,
+     "qty": 2
+    },
+    {
+     "line_id": "k",
+     "sku": "socks",
+     "category": "apparel",
+     "unit_price": 500,
+     "qty": 2
+    }
+   ]
+  },
+  "expected_total": 10500,
+  "greedy_wrong": false,
+  "why": "{J,J,S} frees 2000, {S,k,k} frees 500",
+  "greedy_total": 10500
+ },
+ {
+  "name": "25_bundle_with_qty_component",
+  "rules": {
+   "rules": [
+    {
+     "id": "PIZZA2",
+     "type": "bundle",
+     "price": 2500,
+     "components": [
+      {
+       "skus": [
+        "pizza"
+       ],
+       "qty": 2
+      },
+      {
+       "skus": [
+        "drink"
+       ],
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "p",
+     "sku": "pizza",
+     "category": "mains",
+     "unit_price": 1200,
+     "qty": 2
+    },
+    {
+     "line_id": "d",
+     "sku": "drink",
+     "category": "drinks",
+     "unit_price": 250,
+     "qty": 2
+    }
+   ]
+  },
+  "expected_total": 2750,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 2750
+ },
+ {
+  "name": "26_two_percents_beat_pair_bundle",
+  "rules": {
+   "rules": [
+    {
+     "id": "PAIR",
+     "type": "bundle",
+     "price": 1500,
+     "components": [
+      {
+       "skus": [
+        "a"
+       ],
+       "qty": 1
+      },
+      {
+       "skus": [
+        "b"
+       ],
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "id": "PA",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": 30
+    },
+    {
+     "id": "PB",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "b"
+      ]
+     },
+     "percent": 30
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 1400,
+  "greedy_wrong": true,
+  "why": "",
+  "greedy_total": 1500
+ },
+ {
+  "name": "27_order_fixed_beats_item_percent",
+  "rules": {
+   "rules": [
+    {
+     "id": "I",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "shirt"
+      ]
+     },
+     "percent": 20
+    },
+    {
+     "id": "O",
+     "type": "order_fixed_off",
+     "amount": 1000,
+     "min_subtotal": 4000
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "shirt",
+     "sku": "shirt",
+     "category": "apparel",
+     "unit_price": 2000,
+     "qty": 2
+    }
+   ]
+  },
+  "expected_total": 3000,
+  "greedy_wrong": true,
+  "why": "item 20% (800) drops below 4000 and loses 1000 off",
+  "greedy_total": 3200
+ },
+ {
+  "name": "28_bundle_pairs",
+  "rules": {
+   "rules": [
+    {
+     "id": "ANY2",
+     "type": "bundle",
+     "price": 1000,
+     "components": [
+      {
+       "categories": [
+        "dessert"
+       ],
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "id": "C30",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "cake"
+      ]
+     },
+     "percent": 30
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "c",
+     "sku": "cake",
+     "category": "dessert",
+     "unit_price": 1200,
+     "qty": 2
+    },
+    {
+     "line_id": "p",
+     "sku": "pie",
+     "category": "dessert",
+     "unit_price": 700,
+     "qty": 2
+    }
+   ]
+  },
+  "expected_total": 2000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 2000
+ },
+ {
+  "name": "29_zero_price_line",
+  "rules": {
+   "rules": [
+    {
+     "id": "P",
+     "type": "percent_off",
+     "target": {
+      "all": true
+     },
+     "percent": 10
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 0,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 900,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 900
+ },
+ {
+  "name": "30_quantity_nine",
+  "rules": {
+   "rules": [
+    {
+     "id": "P",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "socks"
+      ]
+     },
+     "percent": 10
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "k",
+     "sku": "socks",
+     "category": "apparel",
+     "unit_price": 500,
+     "qty": 9
+    }
+   ]
+  },
+  "expected_total": 4050,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 4050
+ },
+ {
+  "name": "31_no_matching_rules",
+  "rules": {
+   "rules": [
+    {
+     "id": "P",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "zzz"
+      ]
+     },
+     "percent": 10
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1234,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 1234,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 1234
+ },
+ {
+  "name": "32_fixed_beats_percent_per_unit",
+  "rules": {
+   "rules": [
+    {
+     "id": "P",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": 10
+    },
+    {
+     "id": "F",
+     "type": "fixed_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "amount": 300
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 2
+    }
+   ]
+  },
+  "expected_total": 3400,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 3400
+ },
+ {
+  "name": "33_b2g1_any_three_of_four",
+  "rules": {
+   "rules": [
+    {
+     "id": "B2G1",
+     "type": "buy_x_get_y",
+     "buy": {
+      "all": true,
+      "qty": 2
+     },
+     "get": {
+      "all": true,
+      "qty": 1
+     }
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 900,
+     "qty": 1
+    },
+    {
+     "line_id": "c",
+     "sku": "c",
+     "category": "x",
+     "unit_price": 800,
+     "qty": 1
+    },
+    {
+     "line_id": "d",
+     "sku": "d",
+     "category": "x",
+     "unit_price": 100,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 2000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 2000
+ },
+ {
+  "name": "34_order_percent_rounding",
+  "rules": {
+   "rules": [
+    {
+     "id": "O",
+     "type": "order_percent_off",
+     "percent": 15,
+     "min_subtotal": 0
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 999,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 849,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 849
+ },
+ {
+  "name": "35_item_then_order_spread",
+  "rules": {
+   "rules": [
+    {
+     "id": "I",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": 10
+    },
+    {
+     "id": "O",
+     "type": "order_fixed_off",
+     "amount": 500,
+     "min_subtotal": 0
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 2400,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 2400
+ },
+ {
+  "name": "36_item_beats_non_stackable_order",
+  "rules": {
+   "rules": [
+    {
+     "id": "I",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": 50
+    },
+    {
+     "id": "O",
+     "type": "order_percent_off",
+     "percent": 10,
+     "min_subtotal": 0,
+     "stackable": false
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 2000,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 2000
+ },
+ {
+  "name": "37_item_and_order_share_group",
+  "rules": {
+   "rules": [
+    {
+     "id": "I",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": 20,
+     "exclusivity_group": "g"
+    },
+    {
+     "id": "O",
+     "type": "order_percent_off",
+     "percent": 10,
+     "min_subtotal": 0,
+     "exclusivity_group": "g"
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 3000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 2000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 4400,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 4400
+ },
+ {
+  "name": "38_get_item_dearer_than_buy",
+  "rules": {
+   "rules": [
+    {
+     "id": "DRINKS_BURGER",
+     "type": "buy_x_get_y",
+     "buy": {
+      "categories": [
+       "drinks"
+      ],
+      "qty": 2
+     },
+     "get": {
+      "skus": [
+       "burger"
+      ],
+      "qty": 1
+     }
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "d",
+     "sku": "drink",
+     "category": "drinks",
+     "unit_price": 250,
+     "qty": 2
+    },
+    {
+     "line_id": "burger",
+     "sku": "burger",
+     "category": "mains",
+     "unit_price": 800,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 500,
+  "greedy_wrong": false,
+  "why": "drinks cannot be the free unit, so the burger is",
+  "greedy_total": 500
+ },
+ {
+  "name": "39_fixed_max_two",
+  "rules": {
+   "rules": [
+    {
+     "id": "F",
+     "type": "fixed_off",
+     "target": {
+      "all": true
+     },
+     "amount": 300,
+     "max_applications": 2
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 200,
+     "qty": 1
+    },
+    {
+     "line_id": "c",
+     "sku": "c",
+     "category": "x",
+     "unit_price": 5000,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 5600,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 5600
+ },
+ {
+  "name": "40_two_decimal_percents",
+  "rules": {
+   "rules": [
+    {
+     "id": "P1",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "a"
+      ]
+     },
+     "percent": "12.5"
+    },
+    {
+     "id": "P2",
+     "type": "percent_off",
+     "target": {
+      "skus": [
+       "b"
+      ]
+     },
+     "percent": "33.33"
+    }
+   ]
+  },
+  "cart": {
+   "lines": [
+    {
+     "line_id": "a",
+     "sku": "a",
+     "category": "x",
+     "unit_price": 1000,
+     "qty": 1
+    },
+    {
+     "line_id": "b",
+     "sku": "b",
+     "category": "x",
+     "unit_price": 300,
+     "qty": 1
+    }
+   ]
+  },
+  "expected_total": 1075,
+  "greedy_wrong": false,
+  "why": "",
+  "greedy_total": 1075
+ }
+]

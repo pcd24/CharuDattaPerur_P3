@@ -1,0 +1,55 @@
+# docker compose up --build    -> Postgres + two pricing replicas + nginx on :8080
+# docker compose --profile harness run --rm harness   -> full harness run
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: promo
+      POSTGRES_PASSWORD: promo
+      POSTGRES_DB: promo
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=256MB", "-c", "synchronous_commit=on"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promo -d promo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+
+  api1: &api
+    build: ./app
+    environment:
+      DATABASE_URL: postgres://promo:promo@db:5432/promo?sslmode=disable&pool_max_conns=40
+      REPLICA_ID: api1
+      ORDER_HOLD_SECONDS: "900"
+      QUOTE_TTL_SECONDS: "900"
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8081:8080"]
+    restart: unless-stopped
+
+  api2:
+    <<: *api
+    environment:
+      DATABASE_URL: postgres://promo:promo@db:5432/promo?sslmode=disable&pool_max_conns=40
+      REPLICA_ID: api2
+      ORDER_HOLD_SECONDS: "900"
+      QUOTE_TTL_SECONDS: "900"
+    ports: ["8082:8080"]
+
+  lb:
+    image: nginx:1.27-alpine
+    volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: [api1, api2]
+    ports: ["8080:8080"]
+
+  harness:
+    profiles: ["harness"]
+    build: ./harness
+    environment:
+      LB_URL: http://lb:8080
+      REPLICA_URLS: http://api1:8080,http://api2:8080
+    depends_on: [lb]
+    volumes: ["./harness/out:/harness/out"]
+
+volumes:
+  pgdata:

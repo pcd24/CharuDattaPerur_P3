@@ -1,0 +1,8 @@
+{
+  "customer_id": "cust-42",
+  "branch_id": "7",
+  "lines": [
+    {"line_id": "1", "sku": "shirt", "category": "apparel", "unit_price": 2000, "qty": 2},
+    {"line_id": "2", "sku": "cap", "category": "accessories", "unit_price": 1000, "qty": 1}
+  ]
+}

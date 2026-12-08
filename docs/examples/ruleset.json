@@ -1,0 +1,10 @@
+{
+  "description": "example: the greedy-is-wrong cart, plus a threshold and a once-per-30-days offer",
+  "rules": [
+    {"id": "B2G1-SHIRT-CAP", "type": "buy_x_get_y", "buy": {"skus": ["shirt"], "qty": 2}, "get": {"skus": ["cap"], "qty": 1}},
+    {"id": "SHIRTS-40", "type": "percent_off", "target": {"skus": ["shirt"]}, "percent": "40", "priority": 1},
+    {"id": "SPEND-5000-GET-300", "type": "order_fixed_off", "amount": 300, "min_subtotal": 5000, "exclusivity_group": "order"},
+    {"id": "WELCOME-CAP", "type": "fixed_off", "target": {"skus": ["cap"]}, "amount": 200,
+     "customer_limit_days": 30, "max_applications": 1}
+  ]
+}
